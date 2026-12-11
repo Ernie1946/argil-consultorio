@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* La interfaz es clara: aunque el equipo esté en modo oscuro, el texto no se aclara */
+:root {
+  color-scheme: light;
+}
+
+/* Impresión: solo la hoja (receta, orden, nota), sin menús ni botones */
+@media print {
+  .no-imprimir {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+  }
+  @page {
+    margin: 12mm;
+  }
+}
