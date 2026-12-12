@@ -9,6 +9,8 @@ import { NotaFirmada } from '@/components/NotaFirmada'
 import { RecetaForm } from '@/components/RecetaForm'
 import { OrdenForm } from '@/components/OrdenForm'
 import { Documentos } from '@/components/Documentos'
+import { ResumenControl } from '@/components/ResumenControl'
+import { cargarSeguimiento } from '@/lib/seguimiento'
 import { guardarSignos } from '@/app/agenda/acciones'
 import { buscarCie10, buscarMedicamento, crearOrden, crearReceta, guardarNota } from './acciones'
 import { ESTADO_CITA, imc, type Cita, type Nota, type Orden, type Paciente, type Receta } from '@/lib/consultorio'
@@ -31,6 +33,7 @@ export default async function Consulta({ params }: { params: Promise<{ id: strin
   ])
   if (!p) notFound()
   await supabase.rpc('registrar_lectura', { p_paciente: p.id })
+  const seguimiento = await cargarSeguimiento(p)
   const todas = (notas ?? []) as Nota[]
   const borrador = todas.find((n) => n.cita_id === id && n.estado === 'borrador')
   const deEsta = todas.filter((n) => n.cita_id === id && n.estado === 'firmada')
@@ -142,10 +145,15 @@ export default async function Consulta({ params }: { params: Promise<{ id: strin
             </section>
           </div>
 
-          <aside className={`${claseTarjeta} h-fit space-y-3`}>
+          <aside className="h-fit space-y-4">
+            <div className={claseTarjeta}>
+              <ResumenControl s={seguimiento} paciente={p.id} />
+            </div>
+            <div className={`${claseTarjeta} space-y-3`}>
             <h2 className="font-semibold">Otras notas del paciente</h2>
             {p.fecha_nacimiento && <p className="text-xs text-slate-500">Nació el {fecha(p.fecha_nacimiento)}</p>}
             {anteriores.length === 0 ? <p className="text-sm text-slate-500">No hay otras notas firmadas.</p> : anteriores.slice(0, 10).map((n) => <NotaFirmada key={n.id} n={n} />)}
+            </div>
           </aside>
         </div>
       </Pagina>

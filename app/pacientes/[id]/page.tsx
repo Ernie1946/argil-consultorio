@@ -6,10 +6,11 @@ import { Encabezado, Pagina } from '@/components/Encabezado'
 import { FormAccion } from '@/components/FormAccion'
 import { CamposPaciente } from '@/components/CamposPaciente'
 import { NotaFirmada } from '@/components/NotaFirmada'
+import { CabezaPaciente } from '@/components/CabezaPaciente'
 import { Documentos } from '@/components/Documentos'
 import { actualizarPaciente } from '../acciones'
 import { ESTADO_CITA, type Cita, type Nota, type Orden, type Paciente, type Receta } from '@/lib/consultorio'
-import { edad, fecha, fechaHora } from '@/lib/formato'
+import { fechaHora } from '@/lib/formato'
 import { claseTarjeta } from '@/lib/estilos'
 
 export const dynamic = 'force-dynamic'
@@ -36,29 +37,13 @@ export default async function PacienteDetalle({ params }: { params: Promise<{ id
     recetas = (r.data ?? []) as Receta[]
     ordenes = (o.data ?? []) as Orden[]
   }
-  const años = edad(p.fecha_nacimiento)
   const dx = [...new Map(notas.flatMap((n) => n.diagnosticos).map((d) => [d.clave, d])).values()]
 
   return (
     <>
       <Encabezado ctx={ctx} activo="pacientes" />
       <Pagina>
-        <div className="flex flex-wrap items-baseline gap-x-3">
-          <h1 className="text-2xl font-semibold">
-            {p.nombre} {p.apellidos}
-          </h1>
-          <span className="text-sm text-slate-500">
-            {p.expediente} · {p.sexo === 'M' ? 'Mujer' : 'Hombre'}
-            {años !== null && ` · ${años} años (${fecha(p.fecha_nacimiento)})`}
-            {p.tipo_sangre && ` · ${p.tipo_sangre}`}
-          </span>
-          <Link href={`/agenda/nueva?paciente=${p.id}`} className="ml-auto rounded-md bg-sky-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-800">
-            Agendar cita
-          </Link>
-        </div>
-        <p className={`rounded-lg px-3 py-2 text-sm ${p.alergias && !/negad/i.test(p.alergias) ? 'bg-red-50 font-medium text-red-800' : 'bg-slate-50 text-slate-600'}`}>
-          Alergias: {p.alergias || 'no registradas'}
-        </p>
+        <CabezaPaciente p={p} activa="expediente" esMedico={ctx.es_medico} />
 
         <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
           <div className="space-y-4">

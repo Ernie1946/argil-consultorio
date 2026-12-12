@@ -14,10 +14,21 @@ Next.js 16 + Supabase. Cada médico es su propio consultorio; sus asistentes ven
 - Orden de estudios con folio E-000001; anulación de documentos
 - Hojas imprimibles tamaño carta con membrete
 
+## Resultados y seguimiento (medicina general y familiar)
+- Resultados de estudios: PDF o foto (privados) y valores clave; LDL por Friedewald y TFG por CKD-EPI 2021
+- Enlace seguro para el paciente, sin cuenta: token de 256 bits, vence (1 a 30 días), se puede revocar,
+  registra cuántas veces se abrió; se manda por WhatsApp
+- Control de crónicos (diabetes, hipertensión, dislipidemia, obesidad, ERC según CIE-10) con gráficas
+  de tendencia y semáforo de metas
+- Riesgo cardiovascular a 10 años (Framingham 2008, D'Agostino)
+- Tamizajes y vacunas del adulto con semáforo según edad, sexo y padecimientos (Cartilla Nacional de
+  Salud, NOM-014, 015, 030, 037 y 041)
+
 ## Base de datos (Supabase → SQL Editor, en este orden)
 1. `supabase/sql/01_nucleo.sql`
 2. `supabase/sql/02_cie10_01_de_14.sql` … `02_cie10_14_de_14.sql`
 3. `supabase/sql/03_medicamentos_1_de_4.sql` … `03_medicamentos_4_de_4.sql`
+4. `supabase/sql/04_seguimiento.sql`
 
 Todos se pueden volver a correr sin dañar nada.
 
