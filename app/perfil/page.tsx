@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { exigirMedico } from '@/lib/contexto'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { Encabezado, Pagina } from '@/components/Encabezado'
@@ -109,7 +110,25 @@ export default async function Perfil({ searchParams }: { searchParams: Promise<{
           </FormAccion>
         </section>
 
-        <p className="text-xs text-slate-500">Periodo de prueba hasta el {fecha(m.prueba_hasta)}.</p>
+        <section className={`${claseTarjeta} flex flex-wrap items-center gap-3`}>
+          <div className="mr-auto">
+            <h2 className="font-semibold">Aviso de privacidad para tus pacientes</h2>
+            <p className="text-sm text-slate-600">Tú eres el responsable de los datos de tus pacientes. Imprime este modelo con tus datos para firma y para la recepción.</p>
+          </div>
+          <Link href="/aviso-pacientes" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50">
+            Ver e imprimir
+          </Link>
+        </section>
+
+        <section className={`${claseTarjeta} flex flex-wrap items-center gap-3`}>
+          <div className="mr-auto">
+            <h2 className="font-semibold">Suscripción</h2>
+            <p className="text-sm text-slate-600">Periodo de prueba hasta el {fecha(m.prueba_hasta)}.</p>
+          </div>
+          <Link href="/suscripcion" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50">
+            Ver suscripción
+          </Link>
+        </section>
       </Pagina>
     </>
   )

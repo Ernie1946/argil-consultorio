@@ -74,7 +74,17 @@ export default function RegistroPage() {
         </label>
         <label className="flex items-start gap-2 text-sm text-slate-700">
           <input type="checkbox" name="aviso" className="mt-1" />
-          <span>Acepto el aviso de privacidad y los términos de uso. Los datos de mis pacientes son míos; ARGIL los resguarda como encargado.</span>
+          <span>
+            Acepto el{' '}
+            <a href="/privacidad" target="_blank" className="text-sky-700 underline">
+              aviso de privacidad
+            </a>{' '}
+            y los{' '}
+            <a href="/terminos" target="_blank" className="text-sky-700 underline">
+              términos de uso
+            </a>
+            . Los datos de mis pacientes son míos; ARGIL los resguarda como encargado.
+          </span>
         </label>
         {error && <Aviso tipo="error">{error}</Aviso>}
         <button disabled={enviando} className="w-full rounded-lg bg-sky-700 py-2 font-medium text-white hover:bg-sky-800 disabled:opacity-60">

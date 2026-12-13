@@ -9,7 +9,10 @@ export type Contexto = {
   es_medico: boolean
   medicos: { id: string; nombre: string; consultorio: string }[]
   medico: Medico | null // el consultorio que se está trabajando
+  acceso: boolean // prueba vigente o suscripción al corriente: se puede capturar
+  suscripcion: Suscripcion | null // solo la ve el médico
 }
+export type Suscripcion = { estado: string; plan: 'mensual' | 'anual' | null; periodo_fin: string | null; cancelar_al_final: boolean }
 
 // Quién entra y de qué consultorio trabaja: el suyo (médico) o el del médico al que asiste
 export async function obtenerContexto(): Promise<Contexto> {
@@ -20,9 +23,13 @@ export async function obtenerContexto(): Promise<Contexto> {
   const { data } = await supabase.rpc('mi_contexto')
   const c = (data ?? { correo: '', es_medico: false, medicos: [] }) as Omit<Contexto, 'usuario' | 'medico'>
   const id = c.es_medico ? u.user.id : (c.medicos.find((m) => m.id === medicoElegido) ?? c.medicos[0])?.id
-  if (!id) return { ...c, usuario: u.user.id, medico: null }
-  const { data: m } = await supabase.from('medico').select('*').eq('id', id).maybeSingle()
-  return { ...c, usuario: u.user.id, medico: (m as Medico) ?? null }
+  if (!id) return { ...c, usuario: u.user.id, medico: null, acceso: true, suscripcion: null }
+  const [{ data: m }, { data: acceso }, { data: s }] = await Promise.all([
+    supabase.from('medico').select('*').eq('id', id).maybeSingle(),
+    supabase.rpc('acceso_vigente', { p_medico: id }),
+    c.es_medico ? supabase.from('suscripcion').select('estado, plan, periodo_fin, cancelar_al_final').eq('medico_id', id).maybeSingle() : Promise.resolve({ data: null }),
+  ])
+  return { ...c, usuario: u.user.id, medico: (m as Medico) ?? null, acceso: acceso !== false, suscripcion: (s as Suscripcion) ?? null }
 }
 
 // Para páginas que necesitan un consultorio: si no hay, a dar de alta el perfil

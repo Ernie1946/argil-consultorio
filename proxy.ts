@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 // Antes de cada página: refresca la sesión y manda a /login a quien no la tiene.
-const PUBLICAS = ['/login', '/registro', '/recuperar', '/auth/', '/r/', '/c/']
+const PUBLICAS = ['/login', '/registro', '/recuperar', '/auth/', '/r/', '/c/', '/privacidad', '/terminos']
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request })
@@ -23,7 +23,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims()
   const conSesion = !!data?.claims
   const ruta = request.nextUrl.pathname
-  const publica = PUBLICAS.some((p) => ruta.startsWith(p))
+  const publica = ruta === '/' || PUBLICAS.some((p) => ruta.startsWith(p))
 
   if (!conSesion && !publica) return redirigir(request, response, '/login')
   if (conSesion && (ruta.startsWith('/login') || ruta.startsWith('/registro'))) return redirigir(request, response, '/')

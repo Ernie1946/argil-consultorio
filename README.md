@@ -14,6 +14,12 @@ Next.js 16 + Supabase. Cada médico es su propio consultorio; sus asistentes ven
 - Orden de estudios con folio E-000001; anulación de documentos
 - Hojas imprimibles tamaño carta con membrete
 
+## Para vender
+- Página de presentación en `/` (sin sesión), aviso de privacidad (`/privacidad`) y términos (`/terminos`)
+- Suscripción con Stripe: 30 días de prueba, $199/mes o $1,990/año; sin suscripción se consulta todo pero no se captura
+- Edge Function `supabase/functions/stripe` (checkout, portal y webhook; la llave secreta solo vive ahí)
+- Indicadores del consultorio y modelo de aviso de privacidad para los pacientes del médico
+
 ## Agenda práctica
 - Cita rápida por teléfono con solo nombre y WhatsApp (apellidos y sexo se completan antes de firmar o recetar)
 - Vista del día y de la semana con horarios libres
@@ -36,6 +42,7 @@ Next.js 16 + Supabase. Cada médico es su propio consultorio; sus asistentes ven
 3. `supabase/sql/03_medicamentos_1_de_4.sql` … `03_medicamentos_4_de_4.sql`
 4. `supabase/sql/04_seguimiento.sql`
 5. `supabase/sql/05_agenda.sql`
+6. `supabase/sql/06_suscripcion.sql`
 
 Todos se pueden volver a correr sin dañar nada.
 

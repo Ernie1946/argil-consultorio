@@ -4,7 +4,7 @@ import { salir, elegirMedico } from '@/app/acciones-generales'
 import { ahora } from '@/lib/formato'
 
 // Barra superior: secciones, consultorio activo y salida
-export function Encabezado({ ctx, activo }: { ctx: Contexto; activo?: 'agenda' | 'pacientes' | 'perfil' }) {
+export function Encabezado({ ctx, activo }: { ctx: Contexto; activo?: 'agenda' | 'pacientes' | 'perfil' | 'indicadores' | 'suscripcion' }) {
   const m = ctx.medico
   const enlace = (id: typeof activo, href: string, texto: string) => (
     <Link href={href} className={`rounded-md px-3 py-1.5 text-sm font-medium ${activo === id ? 'bg-sky-700 text-white' : 'text-slate-700 hover:bg-slate-100'}`}>
@@ -22,6 +22,7 @@ export function Encabezado({ ctx, activo }: { ctx: Contexto; activo?: 'agenda' |
           <nav className="flex flex-wrap gap-1">
             {enlace('agenda', '/agenda', 'Agenda')}
             {enlace('pacientes', '/pacientes', 'Pacientes')}
+            {ctx.es_medico && enlace('indicadores', '/indicadores', 'Indicadores')}
             {ctx.es_medico && enlace('perfil', '/perfil', 'Mi consultorio')}
           </nav>
         )}
@@ -46,9 +47,36 @@ export function Encabezado({ ctx, activo }: { ctx: Contexto; activo?: 'agenda' |
           </form>
         </div>
       </div>
-      {ctx.es_medico && diasPrueba !== null && diasPrueba <= 31 && (
+      {m && !ctx.acceso && (
+        <p role="alert" className="bg-red-100 px-4 py-1.5 text-center text-sm text-red-900" data-sin-acceso>
+          {ctx.es_medico ? (
+            <>
+              Tu periodo de prueba terminó. Puedes consultar e imprimir todo; para seguir capturando{' '}
+              <Link href="/suscripcion" className="font-semibold underline">
+                activa tu suscripción
+              </Link>
+              .
+            </>
+          ) : (
+            'La suscripción del consultorio no está vigente: puedes consultar, pero no capturar. Avísale a tu médico.'
+          )}
+        </p>
+      )}
+      {ctx.es_medico && ctx.acceso && !ctx.suscripcion?.estado.match(/^(active|trialing|past_due)$/) && diasPrueba !== null && diasPrueba > 0 && diasPrueba <= 31 && (
         <p className={`px-4 py-1 text-center text-xs ${diasPrueba > 5 ? 'bg-sky-50 text-sky-900' : 'bg-amber-100 text-amber-900'}`}>
-          {diasPrueba > 0 ? `Periodo de prueba: te quedan ${diasPrueba} ${diasPrueba === 1 ? 'día' : 'días'}.` : 'Tu periodo de prueba terminó.'}
+          Periodo de prueba: te quedan {diasPrueba} {diasPrueba === 1 ? 'día' : 'días'}.{' '}
+          <Link href="/suscripcion" className="font-medium underline">
+            Activar suscripción
+          </Link>
+        </p>
+      )}
+      {ctx.es_medico && ctx.suscripcion?.estado === 'past_due' && (
+        <p role="alert" className="bg-amber-100 px-4 py-1 text-center text-xs text-amber-900">
+          No se pudo cobrar tu suscripción.{' '}
+          <Link href="/suscripcion" className="font-medium underline">
+            Actualiza tu tarjeta
+          </Link>{' '}
+          para no perder la captura.
         </p>
       )}
     </header>
