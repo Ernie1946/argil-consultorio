@@ -6,35 +6,12 @@ import { crearClienteServidor } from '@/lib/supabase/server'
 import { exigirConsultorio } from '@/lib/contexto'
 import { traducirError } from '@/lib/errores'
 import { SIGNOS } from '@/lib/consultorio'
-import { DESFASE } from '@/lib/formato'
+import { DESFASE, fechaLarga, fechaLocalDe, horaLocal } from '@/lib/formato'
+import { headers } from 'next/headers'
 import type { Resultado } from '@/components/FormAccion'
+import { datosPaciente, validarPaciente, buscarDuplicados, type EstadoPaciente } from '@/lib/pacientes'
 
 const t = (d: FormData, k: string) => String(d.get(k) ?? '').trim()
-
-export async function datosPaciente(d: FormData) {
-  const fn = t(d, 'fecha_nacimiento')
-  const curp = t(d, 'curp').toUpperCase()
-  return {
-    nombre: t(d, 'nombre'),
-    apellidos: t(d, 'apellidos'),
-    sexo: t(d, 'sexo'),
-    fecha_nacimiento: fn || null,
-    curp: curp || null,
-    telefono: t(d, 'telefono') || null,
-    correo: t(d, 'correo').toLowerCase() || null,
-    direccion: t(d, 'direccion') || null,
-    alergias: t(d, 'alergias') || null,
-    tipo_sangre: t(d, 'tipo_sangre') || null,
-    notas_admin: t(d, 'notas_admin') || null,
-  }
-}
-
-export async function validarPaciente(p: Awaited<ReturnType<typeof datosPaciente>>) {
-  if (!p.nombre || !p.apellidos) return 'Escribe nombre y apellidos del paciente.'
-  if (p.sexo !== 'H' && p.sexo !== 'M') return 'Indica el sexo del paciente.'
-  if (p.curp && p.curp.length !== 18) return 'La CURP tiene 18 caracteres.'
-  return null
-}
 
 async function crearCita(medico: { id: string; duracion_min: number }, paciente: string, d: FormData) {
   const supabase = await crearClienteServidor()
@@ -65,12 +42,16 @@ export async function agendar(_p: Resultado, d: FormData): Promise<Resultado> {
   redirect(`/agenda?fecha=${r.fecha}`)
 }
 
-export async function pacienteNuevoYCita(_p: Resultado, d: FormData): Promise<Resultado> {
+export async function pacienteNuevoYCita(_p: EstadoPaciente, d: FormData): Promise<EstadoPaciente> {
   const { medico } = await exigirConsultorio()
   const supabase = await crearClienteServidor()
-  const p = await datosPaciente(d)
-  const malo = await validarPaciente(p)
+  const p = datosPaciente(d)
+  const malo = validarPaciente(p, 'rapido')
   if (malo) return { error: malo }
+  if (d.get('forzar') !== '1') {
+    const duplicados = await buscarDuplicados(supabase, medico.id, p)
+    if (duplicados.length) return { duplicados }
+  }
   const { data, error } = await supabase.from('paciente').insert({ medico_id: medico.id, ...p }).select('id').single()
   if (error) return { error: traducirError(error.message) }
   const r = await crearCita(medico, data.id, d)
@@ -114,4 +95,25 @@ export async function guardarSignos(_p: Resultado, d: FormData): Promise<Resulta
   revalidatePath('/agenda')
   revalidatePath(`/cita/${t(d, 'id')}`)
   return { ok: 'Signos guardados.' }
+}
+
+// Mensaje de WhatsApp con el enlace para que el paciente confirme o cancele
+export async function prepararWhatsApp(cita: string): Promise<{ url?: string; error?: string }> {
+  const { medico } = await exigirConsultorio()
+  const supabase = await crearClienteServidor()
+  const { data: c } = await supabase.from('cita').select('inicio, paciente:paciente_id (nombre, telefono)').eq('id', cita).maybeSingle()
+  if (!c) return { error: 'Cita no encontrada.' }
+  const { data: token, error } = await supabase.rpc('generar_confirmacion', { p_cita: cita })
+  if (error) return { error: traducirError(error.message) }
+  const h = await headers()
+  const host = h.get('x-forwarded-host') ?? h.get('host')
+  const proto = h.get('x-forwarded-proto') ?? (host?.startsWith('localhost') || host?.startsWith('127.') ? 'http' : 'https')
+  const p = c.paciente as unknown as { nombre: string; telefono: string | null }
+  const texto =
+    `Hola ${p.nombre}, le recordamos su cita con Dr(a). ${medico.nombre} ${medico.apellidos} el ${fechaLarga(fechaLocalDe(c.inicio))} a las ${horaLocal(c.inicio)} h, ` +
+    `en ${medico.consultorio}, ${medico.direccion}. Por favor confirme o avísenos si no podrá asistir aquí: ${proto}://${host}/c/${token}`
+  const tel = (p.telefono ?? '').replace(/\D/g, '')
+  const numero = tel.length === 10 ? `52${tel}` : tel.length > 10 ? tel : ''
+  revalidatePath('/agenda')
+  return { url: `https://wa.me/${numero}?text=${encodeURIComponent(texto)}` }
 }

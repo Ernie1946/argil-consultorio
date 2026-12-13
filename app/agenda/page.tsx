@@ -3,25 +3,28 @@ import { exigirConsultorio } from '@/lib/contexto'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { Encabezado, Pagina } from '@/components/Encabezado'
 import { FormSignos } from '@/components/FormSignos'
-import { cambiarEstado, guardarSignos } from './acciones'
-import { ESTADO_CITA, huecosDelDia, resumenSignos, type Cita } from '@/lib/consultorio'
-import { DESFASE, edad, fechaLarga, horaLocal, hoyLocal, sumarDias } from '@/lib/formato'
+import { BotonWhatsApp } from '@/components/BotonWhatsApp'
+import { Semana } from './Semana'
+import { Vistas, type Fila } from './comun'
+import { cambiarEstado, guardarSignos, prepararWhatsApp } from './acciones'
+import { ESTADO_CITA, faltanDatos, huecosDelDia, resumenSignos } from '@/lib/consultorio'
+import { ahora, DESFASE, edad, fechaLarga, horaLocal, hoyLocal, sumarDias } from '@/lib/formato'
 import { claseTarjeta } from '@/lib/estilos'
 
 export const dynamic = 'force-dynamic'
 
-type Fila = Cita & { paciente: { id: string; nombre: string; apellidos: string; expediente: string; fecha_nacimiento: string | null; telefono: string | null } }
 
-export default async function Agenda({ searchParams }: { searchParams: Promise<{ fecha?: string }> }) {
+export default async function Agenda({ searchParams }: { searchParams: Promise<{ fecha?: string; vista?: string }> }) {
   const ctx = await exigirConsultorio()
   const m = ctx.medico
   const sp = await searchParams
   const hoy = hoyLocal()
   const dia = sp.fecha && /^\d{4}-\d{2}-\d{2}$/.test(sp.fecha) ? sp.fecha : hoy
+  if (sp.vista === 'semana') return <Semana ctx={ctx} dia={dia} />
   const supabase = await crearClienteServidor()
   const { data } = await supabase
     .from('cita')
-    .select('*, paciente:paciente_id (id, nombre, apellidos, expediente, fecha_nacimiento, telefono)')
+    .select('*, paciente:paciente_id (id, nombre, apellidos, sexo, expediente, fecha_nacimiento, telefono)')
     .eq('medico_id', m.id)
     .gte('inicio', new Date(`${dia}T00:00:00${DESFASE}`).toISOString())
     .lt('inicio', new Date(`${sumarDias(dia, 1)}T00:00:00${DESFASE}`).toISOString())
@@ -36,6 +39,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
     ...huecos.filter((h) => !ocupadas.has(h)).map((h): { hora: string; cita?: Fila } => ({ hora: h })),
   ].sort((a, b) => a.hora.localeCompare(b.hora) || (a.cita ? -1 : 1))
   const pasado = dia < hoy
+  const yaPaso = (h: string) => pasado || (dia === hoy && h <= horaLocal(new Date(ahora()).toISOString()))
   const cuenta = (e: string[]) => citas.filter((c) => e.includes(c.estado)).length
 
   return (
@@ -44,6 +48,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
       <Pagina>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="mr-auto text-2xl font-semibold first-letter:uppercase">{fechaLarga(dia)}</h1>
+          <Vistas dia={dia} activa="dia" />
           <Link href={`/agenda?fecha=${sumarDias(dia, -1)}`} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50" aria-label="Día anterior">
             ←
           </Link>
@@ -78,7 +83,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
               <li key={`h${i}`} className="flex items-center gap-3 px-4 py-2 text-sm">
                 <span className="w-14 font-mono text-slate-400">{f.hora}</span>
                 <span className="text-slate-400">Libre</span>
-                {!pasado && (
+                {!yaPaso(f.hora) && (
                   <Link href={`/agenda/nueva?fecha=${dia}&hora=${f.hora}`} className="ml-auto text-sky-700 hover:underline">
                     Agendar
                   </Link>
@@ -120,7 +125,15 @@ function FilaCita({ c, esMedico }: { c: Fila; esMedico: boolean }) {
         </span>
         <span className="text-xs text-slate-500">{c.tipo === 'primera' ? 'Primera vez' : 'Subsecuente'}</span>
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${e.color}`}>{e.texto}</span>
+        {c.respuesta_paciente === 'confirma' && c.estado === 'confirmada' && <span className="text-xs font-medium text-emerald-700">✓ Confirmó por WhatsApp</span>}
+        {c.respuesta_paciente === 'cancela' && <span className="text-xs font-medium text-red-700">Canceló por WhatsApp</span>}
+        {faltanDatos(c.paciente).length > 0 && (
+          <Link href={`/pacientes/${c.paciente.id}`} className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 hover:underline" data-incompleto>
+            Datos incompletos
+          </Link>
+        )}
         <div className="ml-auto flex flex-wrap gap-1">
+          {['agendada', 'confirmada'].includes(c.estado) && new Date(c.inicio).getTime() > ahora() && <BotonWhatsApp accion={prepararWhatsApp.bind(null, c.id)} />}
           {c.estado === 'agendada' && <Boton id={c.id} estado="confirmada" texto="Confirmó" />}
           {['agendada', 'confirmada'].includes(c.estado) && <Boton id={c.id} estado="en_espera" texto="Llegó" />}
           {['agendada', 'confirmada'].includes(c.estado) && <Boton id={c.id} estado="no_asistio" texto="No asistió" />}
@@ -150,3 +163,4 @@ function FilaCita({ c, esMedico }: { c: Fila; esMedico: boolean }) {
     </li>
   )
 }
+

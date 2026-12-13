@@ -103,7 +103,7 @@ export type Paciente = {
   expediente: string
   nombre: string
   apellidos: string
-  sexo: 'H' | 'M'
+  sexo: 'H' | 'M' | null
   fecha_nacimiento: string | null
   curp: string | null
   telefono: string | null
@@ -113,7 +113,14 @@ export type Paciente = {
   tipo_sangre: string | null
   notas_admin: string | null
   activo: boolean
+  fusionado_con?: string | null
+  creado_en?: string
 }
+
+// Paciente registrado con cita rápida: faltan datos para firmar nota y receta
+export const faltanDatos = (p: Pick<Paciente, 'apellidos' | 'sexo'>) => [!p.apellidos?.trim() && 'apellidos', !p.sexo && 'sexo'].filter(Boolean) as string[]
+export const nombreCompleto = (p: Pick<Paciente, 'nombre' | 'apellidos'>) => `${p.nombre} ${p.apellidos ?? ''}`.trim()
+export const textoSexo = (s: Paciente['sexo']) => (s === 'M' ? 'Mujer' : s === 'H' ? 'Hombre' : 'Sexo sin registrar')
 export type Cita = {
   id: string
   medico_id: string
@@ -125,6 +132,8 @@ export type Cita = {
   estado: string
   signos: Record<string, string> | null
   motivo_cancelacion: string | null
+  respuesta_paciente?: 'confirma' | 'cancela' | null
+  respondio_en?: string | null
 }
 export type Medico = {
   id: string

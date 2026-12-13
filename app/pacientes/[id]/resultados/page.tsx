@@ -71,8 +71,8 @@ export default async function Resultados({ params }: { params: Promise<{ id: str
                         {ordenarValores(r.valores).map(([k, v]) => {
                           const a = ANALITO[k]
                           const texto = `${a?.nombre ?? k} ${v} ${a?.unidad ?? ''}`
-                          return CON_META.has(k) ? (
-                            <Semaforo key={k} s={evaluar(k as Indicador, v, c, p.sexo).s}>
+                          return CON_META.has(k) && (p.sexo || k !== 'hdl') ? (
+                            <Semaforo key={k} s={evaluar(k as Indicador, v, c, p.sexo ?? 'H').s}>
                               {texto}
                             </Semaforo>
                           ) : (

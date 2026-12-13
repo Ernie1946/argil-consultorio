@@ -2,11 +2,12 @@ import Link from 'next/link'
 import { exigirConsultorio } from '@/lib/contexto'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { Encabezado, Pagina } from '@/components/Encabezado'
-import { FormAccion } from '@/components/FormAccion'
+import { FormConDuplicados } from '@/components/FormConDuplicados'
 import { CamposPaciente } from '@/components/CamposPaciente'
 import { crearPaciente } from './acciones'
 import { claseCampo, claseTarjeta } from '@/lib/estilos'
 import { edad } from '@/lib/formato'
+import { textoSexo } from '@/lib/consultorio'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,6 +27,11 @@ export default async function Pacientes({ searchParams }: { searchParams: Promis
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="mr-auto text-2xl font-semibold">Pacientes</h1>
           <span className="text-sm text-slate-500">{count ?? 0} {q ? 'encontrados' : 'registrados'}</span>
+          {ctx.es_medico && (
+            <Link href="/pacientes/duplicados" className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">
+              Revisar duplicados
+            </Link>
+          )}
           <Link href="/pacientes?nuevo=1" className="rounded-md bg-sky-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-800">
             + Paciente
           </Link>
@@ -33,9 +39,9 @@ export default async function Pacientes({ searchParams }: { searchParams: Promis
         {nuevo && (
           <section className={`${claseTarjeta} space-y-3`}>
             <h2 className="font-semibold">Registrar paciente</h2>
-            <FormAccion accion={crearPaciente} boton="Registrar paciente">
+            <FormConDuplicados accion={crearPaciente} boton="Registrar paciente" destino={{ tipo: 'expediente' }}>
               <CamposPaciente />
-            </FormAccion>
+            </FormConDuplicados>
           </section>
         )}
         <form className="flex gap-2">
@@ -52,7 +58,7 @@ export default async function Pacientes({ searchParams }: { searchParams: Promis
                   {p.apellidos}, {p.nombre}
                 </span>
                 <span className="text-slate-500">
-                  {p.sexo === 'M' ? 'Mujer' : 'Hombre'}
+                  {textoSexo(p.sexo as 'H' | 'M' | null)}
                   {edad(p.fecha_nacimiento) !== null && ` · ${edad(p.fecha_nacimiento)} años`}
                 </span>
                 {p.telefono && <span className="ml-auto text-slate-500">{p.telefono}</span>}

@@ -2,7 +2,8 @@ import { claseCampo, claseEtiqueta } from '@/lib/estilos'
 import type { Paciente } from '@/lib/consultorio'
 
 // Campos de identificación del paciente (alta y edición)
-export function CamposPaciente({ p, completo = true }: { p?: Partial<Paciente> | null; completo?: boolean }) {
+// rapido: cita por teléfono, basta nombre y WhatsApp (lo demás se completa al llegar)
+export function CamposPaciente({ p, completo = true, rapido = false }: { p?: Partial<Paciente> | null; completo?: boolean; rapido?: boolean }) {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <label className={claseEtiqueta}>
@@ -10,14 +11,14 @@ export function CamposPaciente({ p, completo = true }: { p?: Partial<Paciente> |
         <input name="nombre" required defaultValue={p?.nombre ?? ''} className={claseCampo} />
       </label>
       <label className={claseEtiqueta}>
-        Apellidos
-        <input name="apellidos" required defaultValue={p?.apellidos ?? ''} className={claseCampo} />
+        {rapido ? 'Apellidos (se pueden completar al llegar)' : 'Apellidos'}
+        <input name="apellidos" required={!rapido} defaultValue={p?.apellidos ?? ''} className={claseCampo} />
       </label>
       <label className={claseEtiqueta}>
         Sexo
-        <select name="sexo" required defaultValue={p?.sexo ?? ''} className={claseCampo}>
-          <option value="" disabled>
-            Elige…
+        <select name="sexo" required={!rapido} defaultValue={p?.sexo ?? ''} className={claseCampo}>
+          <option value="" disabled={!rapido}>
+            {rapido ? 'Sin registrar' : 'Elige…'}
           </option>
           <option value="M">Mujer</option>
           <option value="H">Hombre</option>
@@ -29,7 +30,7 @@ export function CamposPaciente({ p, completo = true }: { p?: Partial<Paciente> |
       </label>
       <label className={claseEtiqueta}>
         Teléfono (WhatsApp)
-        <input name="telefono" inputMode="tel" defaultValue={p?.telefono ?? ''} className={claseCampo} />
+        <input name="telefono" inputMode="tel" required={rapido} defaultValue={p?.telefono ?? ''} className={claseCampo} />
       </label>
       {completo && (
         <>

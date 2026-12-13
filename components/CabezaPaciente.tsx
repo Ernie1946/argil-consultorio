@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { Paciente } from '@/lib/consultorio'
+import { faltanDatos, textoSexo, type Paciente } from '@/lib/consultorio'
 import { edad, fecha } from '@/lib/formato'
 
 // Nombre, datos clave, alergias y pestañas del expediente del paciente
@@ -17,7 +17,7 @@ export function CabezaPaciente({ p, activa, esMedico }: { p: Paciente; activa: '
           {p.nombre} {p.apellidos}
         </h1>
         <span className="text-sm text-slate-500">
-          {p.expediente} · {p.sexo === 'M' ? 'Mujer' : 'Hombre'}
+          {p.expediente} · {textoSexo(p.sexo)}
           {años !== null && ` · ${años} años (${fecha(p.fecha_nacimiento)})`}
           {p.tipo_sangre && ` · ${p.tipo_sangre}`}
         </span>
@@ -28,6 +28,19 @@ export function CabezaPaciente({ p, activa, esMedico }: { p: Paciente; activa: '
       <p className={`rounded-lg px-3 py-2 text-sm ${p.alergias && !/negad/i.test(p.alergias) ? 'bg-red-50 font-medium text-red-800' : 'bg-slate-50 text-slate-600'}`}>
         Alergias: {p.alergias || 'no registradas'}
       </p>
+      {p.fusionado_con && (
+        <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          Este expediente se fusionó con otro y ya no se usa.{' '}
+          <Link href={`/pacientes/${p.fusionado_con}`} className="font-medium underline">
+            Ir al expediente vigente
+          </Link>
+        </p>
+      )}
+      {!p.fusionado_con && faltanDatos(p).length > 0 && (
+        <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900" data-incompleto>
+          Datos incompletos: faltan {faltanDatos(p).join(' y ')}. Complétalos en «Datos del paciente»; se necesitan para firmar la nota y hacer la receta.
+        </p>
+      )}
       {esMedico && (
         <nav className="flex gap-1 border-b border-slate-200" aria-label="Secciones del paciente">
           {tab('expediente', `/pacientes/${p.id}`, 'Expediente')}

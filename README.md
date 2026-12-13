@@ -14,6 +14,12 @@ Next.js 16 + Supabase. Cada médico es su propio consultorio; sus asistentes ven
 - Orden de estudios con folio E-000001; anulación de documentos
 - Hojas imprimibles tamaño carta con membrete
 
+## Agenda práctica
+- Cita rápida por teléfono con solo nombre y WhatsApp (apellidos y sexo se completan antes de firmar o recetar)
+- Vista del día y de la semana con horarios libres
+- Aviso de paciente ya registrado (CURP, teléfono o nombre parecido) y fusión de expedientes duplicados
+- Recordatorio por WhatsApp con enlace para que el paciente confirme o cancele sin cuenta
+
 ## Resultados y seguimiento (medicina general y familiar)
 - Resultados de estudios: PDF o foto (privados) y valores clave; LDL por Friedewald y TFG por CKD-EPI 2021
 - Enlace seguro para el paciente, sin cuenta: token de 256 bits, vence (1 a 30 días), se puede revocar,
@@ -29,6 +35,7 @@ Next.js 16 + Supabase. Cada médico es su propio consultorio; sus asistentes ven
 2. `supabase/sql/02_cie10_01_de_14.sql` … `02_cie10_14_de_14.sql`
 3. `supabase/sql/03_medicamentos_1_de_4.sql` … `03_medicamentos_4_de_4.sql`
 4. `supabase/sql/04_seguimiento.sql`
+5. `supabase/sql/05_agenda.sql`
 
 Todos se pueden volver a correr sin dañar nada.
 

@@ -67,13 +67,15 @@ export async function cargarSeguimiento(p: Paciente) {
   const ultimo = (k: Indicador) => series[k].at(-1) ?? null
   const indicadores = INDICADORES.map((d) => {
     const u = ultimo(d.clave)
-    const e = u && d.clave !== 'peso' ? evaluar(d.clave, u.valor, c, p.sexo, u.valor2) : null
+    const e = u && d.clave !== 'peso' && (p.sexo || d.clave !== 'hdl') ? evaluar(d.clave, u.valor, c, p.sexo ?? 'H', u.valor2) : null
     return { ...d, ultimo: u, s: (e?.s ?? 'gris') as Semaforo, meta: e?.meta ?? '', puntos: series[d.clave] }
   })
 
   // Riesgo cardiovascular con los valores más recientes
   const ultimoValor = (k: string) => [...resultados].reverse().find((r) => r.valores[k])?.valores[k]
-  const riesgo = framingham({
+  const riesgo = !p.sexo
+    ? { falta: ['sexo del paciente'] }
+    : framingham({
     edad: años,
     sexo: p.sexo,
     colesterol: ultimoValor('colesterol'),
@@ -96,9 +98,9 @@ export async function cargarSeguimiento(p: Paciente) {
     return fechas.sort().at(-1) ?? null
   }
   const prevencion =
-    años === null
+    años === null || !p.sexo
       ? []
-      : REGLAS.filter((r) => r.aplica({ edad: años, sexo: p.sexo, c })).map((r) => {
+      : REGLAS.filter((r) => r.aplica({ edad: años, sexo: p.sexo!, c })).map((r) => {
           const propios = registros.filter((x) => x.clave === r.clave)
           const auto = fechaAuto(r.clave)
           const ultima = [propios[0]?.fecha, auto].filter(Boolean).sort().at(-1) ?? null

@@ -117,7 +117,7 @@ DECLARE k text; v jsonb;
 BEGIN
   IF TG_OP = 'UPDATE' THEN
     NEW.medico_id := OLD.medico_id;
-    NEW.paciente_id := OLD.paciente_id;
+    IF coalesce(current_setting('argil.fusion', true), '') <> 'si' THEN NEW.paciente_id := OLD.paciente_id; END IF;
     NEW.creado_en := OLD.creado_en;
     NEW.creado_por := OLD.creado_por;
     NEW.actualizado_en := now();

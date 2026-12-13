@@ -264,6 +264,8 @@ BEGIN
     RAISE EXCEPTION 'El paciente no es de este consultorio' USING ERRCODE = 'P0001';
   END IF;
   IF TG_OP = 'UPDATE' THEN
+    -- La fusión de expedientes duplicados mueve citas cerradas al expediente que se conserva
+    IF current_setting('argil.fusion', true) = 'si' AND NEW.medico_id = OLD.medico_id THEN RETURN NEW; END IF;
     IF NEW.medico_id <> OLD.medico_id OR NEW.paciente_id <> OLD.paciente_id THEN
       RAISE EXCEPTION 'La cita no se puede pasar a otro médico o paciente' USING ERRCODE = 'P0001';
     END IF;
@@ -308,10 +310,12 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = pg_catalog, public
 AS $$
+DECLARE r jsonb := CASE WHEN TG_OP = 'DELETE' THEN to_jsonb(OLD) ELSE to_jsonb(NEW) END;
 BEGIN
   INSERT INTO public.bitacora (medico_id, usuario_id, tabla, registro_id, accion, detalle)
-  VALUES (NEW.medico_id, auth.uid(), TG_TABLE_NAME, NEW.id, lower(TG_OP),
-          CASE WHEN TG_TABLE_NAME = 'cita' THEN jsonb_build_object('estado', to_jsonb(NEW) ->> 'estado', 'inicio', to_jsonb(NEW) ->> 'inicio') END);
+  VALUES ((r ->> 'medico_id')::uuid, auth.uid(), TG_TABLE_NAME, coalesce(r ->> 'id', r ->> 'paciente_id')::uuid, lower(TG_OP),
+          CASE WHEN TG_TABLE_NAME = 'cita' THEN jsonb_build_object('estado', r ->> 'estado', 'inicio', r ->> 'inicio')
+               WHEN TG_TABLE_NAME = 'prevencion' THEN jsonb_build_object('clave', r ->> 'clave', 'fecha', r ->> 'fecha') END);
   RETURN NULL;
 END $$;
 DROP TRIGGER IF EXISTS trg_bitacora ON public.paciente;

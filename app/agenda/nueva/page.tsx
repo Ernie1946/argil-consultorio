@@ -3,6 +3,7 @@ import { exigirConsultorio } from '@/lib/contexto'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { Encabezado, Pagina } from '@/components/Encabezado'
 import { FormAccion } from '@/components/FormAccion'
+import { FormConDuplicados } from '@/components/FormConDuplicados'
 import { CamposPaciente } from '@/components/CamposPaciente'
 import { agendar, pacienteNuevoYCita } from '../acciones'
 import { claseCampo, claseEtiqueta, claseTarjeta } from '@/lib/estilos'
@@ -101,10 +102,11 @@ export default async function NuevaCita({ searchParams }: { searchParams: Promis
 
         <section className={`${claseTarjeta} space-y-3`}>
           <h2 className="font-semibold">Paciente nuevo</h2>
-          <FormAccion accion={pacienteNuevoYCita} boton="Registrar y agendar" className="space-y-3">
-            <CamposPaciente completo={false} />
+          <p className="text-sm text-slate-600">Por teléfono basta con el nombre y el WhatsApp; los demás datos se completan cuando llegue.</p>
+          <FormConDuplicados accion={pacienteNuevoYCita} boton="Registrar y agendar" destino={{ tipo: 'agenda', fecha, hora }}>
+            <CamposPaciente completo={false} rapido />
             <CamposCita fecha={fecha} hora={hora} duracion={ctx.medico.duracion_min} />
-          </FormAccion>
+          </FormConDuplicados>
         </section>
       </Pagina>
     </>

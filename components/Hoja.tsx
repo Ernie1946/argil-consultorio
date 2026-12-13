@@ -71,7 +71,7 @@ export async function Hoja({
           <span className="font-medium">Expediente:</span>
           <span>{p.expediente}</span>
           <span className="font-medium">Sexo:</span>
-          <span>{p.sexo === 'M' ? 'Femenino' : 'Masculino'}</span>
+          <span>{p.sexo === 'M' ? 'Femenino' : p.sexo === 'H' ? 'Masculino' : '—'}</span>
           {p.alergias && (
             <>
               <span className="font-medium">Alergias:</span>

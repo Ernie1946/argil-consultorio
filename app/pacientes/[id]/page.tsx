@@ -15,8 +15,9 @@ import { claseTarjeta } from '@/lib/estilos'
 
 export const dynamic = 'force-dynamic'
 
-export default async function PacienteDetalle({ params }: { params: Promise<{ id: string }> }) {
+export default async function PacienteDetalle({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ fusionado?: string }> }) {
   const { id } = await params
+  const { fusionado } = await searchParams
   const ctx = await exigirConsultorio()
   const supabase = await crearClienteServidor()
   const { data: p } = await supabase.from('paciente').select('*').eq('id', id).eq('medico_id', ctx.medico.id).maybeSingle<Paciente>()
@@ -44,6 +45,11 @@ export default async function PacienteDetalle({ params }: { params: Promise<{ id
       <Encabezado ctx={ctx} activo="pacientes" />
       <Pagina>
         <CabezaPaciente p={p} activa="expediente" esMedico={ctx.es_medico} />
+        {fusionado && (
+          <p role="status" className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+            Expedientes fusionados: todo quedó en este expediente.
+          </p>
+        )}
 
         <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
           <div className="space-y-4">

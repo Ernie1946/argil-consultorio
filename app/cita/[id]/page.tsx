@@ -13,7 +13,7 @@ import { ResumenControl } from '@/components/ResumenControl'
 import { cargarSeguimiento } from '@/lib/seguimiento'
 import { guardarSignos } from '@/app/agenda/acciones'
 import { buscarCie10, buscarMedicamento, crearOrden, crearReceta, guardarNota } from './acciones'
-import { ESTADO_CITA, imc, type Cita, type Nota, type Orden, type Paciente, type Receta } from '@/lib/consultorio'
+import { ESTADO_CITA, imc, textoSexo, faltanDatos, type Cita, type Nota, type Orden, type Paciente, type Receta } from '@/lib/consultorio'
 import { edad, fecha, fechaHora, fechaLocalDe } from '@/lib/formato'
 import { claseTarjeta } from '@/lib/estilos'
 
@@ -56,7 +56,7 @@ export default async function Consulta({ params }: { params: Promise<{ id: strin
             </Link>
           </h1>
           <span className="text-sm text-slate-500">
-            {p.expediente} · {p.sexo === 'M' ? 'Mujer' : 'Hombre'}
+            {p.expediente} · {textoSexo(p.sexo)}
             {años !== null ? ` · ${años} años` : ' · sin fecha de nacimiento'}
           </span>
           <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ESTADO_CITA[c.estado].color}`}>{ESTADO_CITA[c.estado].texto}</span>
@@ -71,6 +71,14 @@ export default async function Consulta({ params }: { params: Promise<{ id: strin
         <p className={`rounded-lg px-3 py-2 text-sm ${p.alergias && !/negad/i.test(p.alergias) ? 'bg-red-50 font-medium text-red-800' : 'bg-slate-50 text-slate-600'}`}>
           Alergias: {p.alergias || 'no registradas — pregúntalas y anótalas en los datos del paciente'}
         </p>
+        {faltanDatos(p).length > 0 && (
+          <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900" data-incompleto>
+            Faltan {faltanDatos(p).join(' y ')} del paciente: se necesitan para firmar la nota y hacer la receta.{' '}
+            <Link href={`/pacientes/${p.id}`} className="font-medium underline">
+              Completar datos
+            </Link>
+          </p>
+        )}
         {cerrada && <p className="rounded-lg bg-slate-200 px-3 py-2 text-sm">Esta cita está {ESTADO_CITA[c.estado].texto.toLowerCase()}.</p>}
 
         <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">

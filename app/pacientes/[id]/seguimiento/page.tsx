@@ -105,8 +105,8 @@ export default async function Seguimiento({ params }: { params: Promise<{ id: st
           </p>
         </section>
 
-        {s.años === null ? (
-          <p className={`${claseTarjeta} text-sm text-amber-800`}>Captura la fecha de nacimiento del paciente para ver sus tamizajes y vacunas.</p>
+        {s.años === null || !p.sexo ? (
+          <p className={`${claseTarjeta} text-sm text-amber-800`}>Captura la fecha de nacimiento y el sexo del paciente para ver sus tamizajes y vacunas.</p>
         ) : (
           <section className={`${claseTarjeta} space-y-3`}>
             <h2 className="font-semibold">
