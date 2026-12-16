@@ -18,6 +18,8 @@ const STRIPE = (Deno.env.get('STRIPE_API_URL') ?? 'https://api.stripe.com').repl
 const SUPA = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/+$/, '')
 const SERVICIO = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
 
+// Los secretos se limpian de espacios y saltos de línea pegados por error
+const env = (k: string) => (Deno.env.get(k) ?? '').trim()
 const json = (estado: number, cuerpo: unknown) => new Response(JSON.stringify(cuerpo), { status: estado, headers: { 'Content-Type': 'application/json' } })
 
 // ---------- Stripe (API REST con formularios, sin dependencias) ----------
@@ -29,7 +31,7 @@ function formulario(datos: Record<string, string | number | boolean | undefined>
 async function stripe(metodo: 'GET' | 'POST', ruta: string, datos?: Record<string, string | number | boolean | undefined>) {
   const r = await fetch(`${STRIPE}/v1/${ruta}`, {
     method: metodo,
-    headers: { Authorization: `Bearer ${Deno.env.get('STRIPE_SECRET_KEY')}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: { Authorization: `Bearer ${env('STRIPE_SECRET_KEY')}`, 'Content-Type': 'application/x-www-form-urlencoded' },
     body: datos ? formulario(datos) : undefined,
   })
   const cuerpo = await r.json()
@@ -63,7 +65,7 @@ async function usuario(req: Request) {
 
 // ---------- Firma del webhook (HMAC-SHA256, tolerancia 5 min) ----------
 async function firmaValida(cuerpo: string, encabezado: string | null) {
-  const secreto = Deno.env.get('STRIPE_WEBHOOK_SECRET')
+  const secreto = env('STRIPE_WEBHOOK_SECRET')
   if (!encabezado || !secreto) return false
   const partes = Object.fromEntries(encabezado.split(',').map((p) => p.split('=') as [string, string]))
   const t = Number(partes.t)
@@ -75,7 +77,7 @@ async function firmaValida(cuerpo: string, encabezado: string | null) {
   return firmas.some((f) => f.length === esperado.length && [...f].reduce((d, c, i) => d | (c.charCodeAt(0) ^ esperado.charCodeAt(i)), 0) === 0)
 }
 
-const appUrl = () => (Deno.env.get('APP_URL') ?? '').replace(/\/+$/, '')
+const appUrl = () => env('APP_URL').replace(/\/+$/, '')
 
 Deno.serve(async (req) => {
   const ruta = new URL(req.url).pathname.replace(/\/+$/, '')
@@ -102,7 +104,7 @@ Deno.serve(async (req) => {
           stripe_cliente: s.customer,
           stripe_suscripcion: s.id,
           estado: evento.type === 'customer.subscription.deleted' ? 'canceled' : s.status,
-          plan: precio === Deno.env.get('STRIPE_PRECIO_ANUAL') ? 'anual' : precio === Deno.env.get('STRIPE_PRECIO_MENSUAL') ? 'mensual' : null,
+          plan: precio === env('STRIPE_PRECIO_ANUAL') ? 'anual' : precio === env('STRIPE_PRECIO_MENSUAL') ? 'mensual' : null,
           periodo_fin: fin ? new Date(fin * 1000).toISOString() : null,
           cancelar_al_final: !!s.cancel_at_period_end,
         })
@@ -123,12 +125,12 @@ Deno.serve(async (req) => {
 
     if (ruta.endsWith('/checkout')) {
       const { plan } = await req.json().catch(() => ({}))
-      const precio = plan === 'anual' ? Deno.env.get('STRIPE_PRECIO_ANUAL') : plan === 'mensual' ? Deno.env.get('STRIPE_PRECIO_MENSUAL') : undefined
+      const precio = plan === 'anual' ? env('STRIPE_PRECIO_ANUAL') : plan === 'mensual' ? env('STRIPE_PRECIO_MENSUAL') : undefined
       if (!precio) return json(400, { error: 'Elige el plan mensual o anual' })
       if (actual && ['active', 'trialing', 'past_due'].includes(actual.estado)) return json(409, { error: 'Ya tienes una suscripción activa. Usa «Administrar pago».' })
       let cliente = actual?.stripe_cliente as string | undefined
       if (!cliente) {
-        const c = await stripe('POST', 'customers', { email: u.email, name: `${m.nombre} ${m.apellidos}`, 'metadata[medico_id]': m.id, preferred_locales: 'es' })
+        const c = await stripe('POST', 'customers', { email: u.email, name: `${m.nombre} ${m.apellidos}`, 'metadata[medico_id]': m.id, 'preferred_locales[0]': 'es' })
         cliente = c.id as string
         await guardarSuscripcion({ medico_id: m.id, stripe_cliente: cliente, estado: actual?.estado ?? 'sin_suscripcion' })
       }
