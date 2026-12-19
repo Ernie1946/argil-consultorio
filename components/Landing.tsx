@@ -8,6 +8,7 @@ const FUNCIONES: { titulo: string; texto: string }[] = [
   { titulo: 'Receta con el Cuadro Básico', texto: '1,983 medicamentos del Compendio Nacional; avisa controlados y de alto riesgo. Receta y orden de estudios con tu membrete y folio.' },
   { titulo: 'Resultados al paciente, seguros', texto: 'Sube el PDF o la foto del laboratorio y compártelo por WhatsApp con un enlace personal que vence y puedes revocar.' },
   { titulo: 'Control de crónicos', texto: 'Gráficas de presión, glucosa, HbA1c, LDL y peso con semáforo de metas; TFG por CKD-EPI y riesgo cardiovascular Framingham.' },
+  { titulo: 'Dictado por voz, incluido', texto: 'Dicta el padecimiento, la exploración y el plan desde el micrófono de tu computadora o celular; revisas el texto antes de firmar. Sin costo extra.' },
   { titulo: 'Prevención con semáforo', texto: 'Tamizajes y vacunas del adulto según edad, sexo y padecimientos (Cartilla Nacional de Salud y NOM). Ves qué falta en cada consulta.' },
 ]
 

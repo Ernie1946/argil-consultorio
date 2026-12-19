@@ -1,6 +1,7 @@
 'use client'
 
-import { startTransition, useActionState, useState } from 'react'
+import { startTransition, useActionState, useRef, useState } from 'react'
+import { BotonDictado } from '@/components/BotonDictado'
 import { Buscador } from '@/components/Buscador'
 import { CAMPOS_NOTA } from '@/lib/consultorio'
 import { claseCampo, claseEtiqueta } from '@/lib/estilos'
@@ -46,15 +47,13 @@ export function NotaConsulta({
       {CAMPOS_NOTA[tipo]
         .filter((c) => !c.soloMujer || mujer)
         .map((c) => (
-          <label key={`${tipo}-${c.clave}`} className={claseEtiqueta}>
-            {c.titulo}
-            <textarea
-              name={c.clave}
-              rows={c.filas}
-              defaultValue={contenido[c.clave] ?? (c.clave === 'subjetivo' ? contenido.padecimiento : c.clave === 'padecimiento' ? contenido.subjetivo : '') ?? ''}
-              className={claseCampo}
-            />
-          </label>
+          <CampoNota
+            key={`${tipo}-${c.clave}`}
+            clave={c.clave}
+            titulo={c.titulo}
+            filas={c.filas}
+            inicial={contenido[c.clave] ?? (c.clave === 'subjetivo' ? contenido.padecimiento : c.clave === 'padecimiento' ? contenido.subjetivo : '') ?? ''}
+          />
         ))}
       <fieldset className="space-y-2 rounded-lg border border-slate-200 p-3">
         <legend className="px-1 text-sm font-semibold text-slate-800">Diagnósticos (CIE-10)</legend>
@@ -105,5 +104,30 @@ export function NotaConsulta({
       </div>
       <p className="text-xs text-slate-500">Al firmar, la nota queda sellada y ya no se puede modificar (NOM-004). Si hay que corregir algo, se agrega una nota nueva.</p>
     </form>
+  )
+}
+
+// Un campo de la nota con su botón de dictado; lo dictado se agrega al final de lo escrito
+function CampoNota({ clave, titulo, filas, inicial }: { clave: string; titulo: string; filas: number; inicial: string }) {
+  const caja = useRef<HTMLTextAreaElement>(null)
+  return (
+    <div className={claseEtiqueta}>
+      <span className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={`nota-${clave}`}>{titulo}</label>
+        {filas > 1 && (
+          <BotonDictado
+            alTexto={(t) => {
+              const el = caja.current
+              if (!el) return
+              const previo = el.value.replace(/\s+$/, '')
+              el.value = previo ? `${previo}${/[.!?:]$/.test(previo) ? ' ' : '. '}${t}` : t
+              el.focus()
+              el.setSelectionRange(el.value.length, el.value.length)
+            }}
+          />
+        )}
+      </span>
+      <textarea ref={caja} id={`nota-${clave}`} name={clave} rows={filas} defaultValue={inicial} className={claseCampo} />
+    </div>
   )
 }
