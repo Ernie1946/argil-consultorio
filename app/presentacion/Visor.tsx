@@ -70,10 +70,10 @@ export default function Visor({ diapositivas }: { diapositivas: Diapositiva[] })
           if (Math.abs(dx) > 40) ir(actual + (dx < 0 ? 1 : -1))
         }}
       >
-        {escala > 0 && (
-          <div
+        {/* Se dibuja desde el servidor (para Google) y se muestra al medir la pantalla */}
+        <div
             className="deck absolute left-1/2 top-1/2 shadow-2xl"
-            style={{ width: ANCHO, height: ALTO, transform: `translate(-50%, -50%) scale(${escala})` }}
+            style={{ width: ANCHO, height: ALTO, transform: `translate(-50%, -50%) scale(${escala || 0.3})`, visibility: escala ? 'visible' : 'hidden' }}
           >
             <section
               key={d.id}
@@ -84,11 +84,19 @@ export default function Visor({ diapositivas }: { diapositivas: Diapositiva[] })
               dangerouslySetInnerHTML={{ __html: d.html }}
             />
           </div>
-        )}
         {/* Zonas para avanzar y retroceder con un clic */}
         <button aria-label="Anterior" className="absolute inset-y-0 left-0 w-1/5 cursor-w-resize" onClick={() => ir(actual - 1)} />
         <button aria-label="Siguiente" className="absolute inset-y-0 right-0 w-1/5 cursor-e-resize" onClick={() => ir(actual + 1)} />
       </div>
+
+      {/* Índice para lectores de pantalla y buscadores */}
+      <nav className="sr-only" aria-label="Índice de la presentación">
+        <ol>
+          {diapositivas.map((x, i) => (
+            <li key={x.id}><a href={`#${x.id}`} onClick={() => ir(i)}>{x.titulo}</a></li>
+          ))}
+        </ol>
+      </nav>
 
       <nav className="flex items-center gap-2 px-3 py-2 text-sm sm:gap-3 sm:px-4">
         <Link href="/" className="hidden rounded px-2 py-1 text-white/70 hover:text-white sm:inline">ARGIL Consultorio</Link>
