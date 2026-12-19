@@ -18,6 +18,9 @@ export function Landing() {
       <header className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4">
         <span className="text-lg font-semibold text-sky-800">ARGIL Consultorio</span>
         <nav className="ml-auto flex items-center gap-2 text-sm">
+          <Link href="/presentacion" className="hidden px-2 py-1 text-slate-600 hover:text-slate-900 sm:inline">
+            Presentación
+          </Link>
           <a href="#precios" className="hidden px-2 py-1 text-slate-600 hover:text-slate-900 sm:inline">
             Precios
           </a>
@@ -42,9 +45,9 @@ export function Landing() {
             <Link href="/registro" className="rounded-lg bg-sky-700 px-6 py-3 font-medium text-white hover:bg-sky-800">
               Probar {DIAS_PRUEBA} días gratis
             </Link>
-            <a href="#funciones" className="rounded-lg border border-slate-300 px-6 py-3 font-medium hover:bg-slate-50">
-              Ver qué incluye
-            </a>
+            <Link href="/presentacion" className="rounded-lg border border-slate-300 px-6 py-3 font-medium hover:bg-slate-50">
+              Ver la presentación
+            </Link>
           </div>
           <p className="mt-3 text-sm text-slate-500">Sin tarjeta para empezar · Sin límite de pacientes · Hecho en México por un médico</p>
         </div>
