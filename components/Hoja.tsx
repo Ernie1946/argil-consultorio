@@ -66,8 +66,8 @@ export async function Hoja({
           <span>
             {p.nombre} {p.apellidos}
           </span>
-          <span className="font-medium">Edad:</span>
-          <span>{años !== null ? `${años} años` : '—'}</span>
+          <span className="font-medium">Fecha de nac.:</span>
+          <span>{p.fecha_nacimiento ? `${fecha(p.fecha_nacimiento)} (${años} años)` : '—'}</span>
           <span className="font-medium">Expediente:</span>
           <span>{p.expediente}</span>
           <span className="font-medium">Sexo:</span>
