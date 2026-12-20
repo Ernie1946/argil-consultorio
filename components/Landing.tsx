@@ -22,6 +22,9 @@ export function Landing() {
           <Link href="/presentacion" className="hidden px-2 py-1 text-slate-600 hover:text-slate-900 sm:inline">
             Presentación
           </Link>
+          <Link href="/manual" className="hidden px-2 py-1 text-slate-600 hover:text-slate-900 sm:inline">
+            Manual
+          </Link>
           <a href="#precios" className="hidden px-2 py-1 text-slate-600 hover:text-slate-900 sm:inline">
             Precios
           </a>

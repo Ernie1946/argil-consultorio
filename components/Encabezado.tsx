@@ -41,6 +41,9 @@ export function Encabezado({ ctx, activo }: { ctx: Contexto; activo?: 'agenda' |
           ) : (
             m && !ctx.es_medico && <span>Asistente de Dr(a). {m.nombre} {m.apellidos}</span>
           )}
+          <Link href="/manual" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            Ayuda
+          </Link>
           <span className="hidden sm:inline">{ctx.correo}</span>
           <form action={salir}>
             <button className="rounded-md border border-slate-300 px-2 py-1 hover:bg-slate-50">Salir</button>

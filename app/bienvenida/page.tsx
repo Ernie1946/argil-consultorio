@@ -5,20 +5,38 @@ import { Encabezado, Pagina } from '@/components/Encabezado'
 import { DatosMedico } from '@/components/DatosMedico'
 import { guardarMedico } from '@/app/perfil/acciones'
 import { claseTarjeta } from '@/lib/estilos'
+import { InstalarApp } from '@/components/InstalarApp'
 
 export const dynamic = 'force-dynamic'
 
 // Primera entrada: el médico da de alta su consultorio; la asistente espera la invitación
-export default async function Bienvenida({ searchParams }: { searchParams: Promise<{ soy?: string }> }) {
+export default async function Bienvenida({ searchParams }: { searchParams: Promise<{ soy?: string; paso?: string }> }) {
   const ctx = await obtenerContexto()
   if (ctx.medico) redirect('/agenda')
-  const { soy } = await searchParams
+  const { soy, paso } = await searchParams
   return (
     <>
       <Encabezado ctx={ctx} />
       <Pagina>
         <h1 className="text-2xl font-semibold">Bienvenido a ARGIL Consultorio</h1>
-        {soy === 'medico' ? (
+        {!soy && paso !== 'rol' ? (
+          <section className={`${claseTarjeta} space-y-4`}>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-sky-800">Paso 1 de 2</p>
+              <h2 className="text-lg font-semibold">Instálalo como app en tu celular, tableta o computadora</h2>
+              <p className="text-sm text-slate-600">Así lo abres desde un ícono, como cualquier aplicación, sin buscar la página cada vez. Toma un minuto.</p>
+            </div>
+            <InstalarApp />
+            <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+              <Link href="/bienvenida?paso=rol" className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800">
+                Continuar
+              </Link>
+              <Link href="/manual" target="_blank" className="text-sm text-sky-700 hover:underline">
+                Ver el manual completo
+              </Link>
+            </div>
+          </section>
+        ) : soy === 'medico' ? (
           <section className={`${claseTarjeta} space-y-3`}>
             <h2 className="font-semibold">Datos de tu consultorio</h2>
             <p className="text-sm text-slate-600">Salen en el membrete de tus recetas y órdenes de estudio (NOM-004 y Ley General de Salud). Puedes cambiarlos después.</p>

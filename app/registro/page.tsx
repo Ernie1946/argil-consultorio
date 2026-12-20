@@ -51,6 +51,9 @@ export default function RegistroPage() {
           Te enviamos un enlace a <strong>{revisaCorreo}</strong> para confirmar tu cuenta. Ábrelo y después entra con tu contraseña (revisa también correo no
           deseado).
         </Aviso>
+        <Link href="/manual#instalar" className="block rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900 hover:bg-sky-100">
+          📲 Mientras llega el correo: <strong>instala ARGIL Consultorio como app</strong> en este equipo.
+        </Link>
         <Link href="/login" className="block text-center text-sm text-sky-700 hover:underline">
           Ir a entrar
         </Link>
@@ -59,6 +62,9 @@ export default function RegistroPage() {
 
   return (
     <MarcoAcceso titulo="Crear cuenta" subtitulo="Médicos: 30 días de prueba sin tarjeta. Asistentes: usa el correo que te registró tu médico.">
+      <Link href="/manual" target="_blank" className="block rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900 hover:bg-sky-100">
+        📲 <strong>Antes de empezar:</strong> mira el manual y aprende a instalarlo como app en tu celular, tableta y computadora.
+      </Link>
       <form method="post" onSubmit={registrar} className="space-y-4">
         <label className={claseEtiqueta}>
           Correo

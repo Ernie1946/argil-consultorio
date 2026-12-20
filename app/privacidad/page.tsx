@@ -50,7 +50,8 @@ export default function Privacidad() {
       <h2>5. Proveedores y transferencias</h2>
       <p>
         Para operar usamos proveedores que tratan datos por nuestra cuenta, con obligaciones de confidencialidad: Supabase (base de datos y archivos), Netlify (alojamiento de la
-        aplicación), Resend (envío de correos) y Stripe (cobro). Algunos de sus servidores pueden estar fuera de México. No realizamos transferencias que requieran tu
+        aplicación), Resend (envío de correos), Stripe (cobro) y OpenAI (transcripción del dictado por voz: recibe solo el audio que el médico dicta, lo convierte en texto y no lo
+        conservamos). Algunos de sus servidores pueden estar fuera de México. No realizamos transferencias que requieran tu
         consentimiento.
       </p>
 

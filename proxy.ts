@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 // Antes de cada página: refresca la sesión y manda a /login a quien no la tiene.
-const PUBLICAS = ['/login', '/registro', '/recuperar', '/auth/', '/r/', '/c/', '/privacidad', '/terminos', '/manifest.webmanifest', '/robots.txt', '/sitemap.xml', '/opengraph-image', '/presentacion']
+const PUBLICAS = ['/login', '/registro', '/recuperar', '/auth/', '/r/', '/c/', '/privacidad', '/terminos', '/manifest.webmanifest', '/robots.txt', '/sitemap.xml', '/opengraph-image', '/presentacion', '/manual']
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request })

@@ -6,5 +6,5 @@ export const LEGAL = {
   domicilio: 'Chihuahua, Chihuahua, México', // completar con calle, número, colonia y C.P.
   correo: 'eavilav@gmail.com', // correo para privacidad y soporte
   sitio: 'consultorio.argil.org',
-  actualizado: '13 de diciembre de 2026',
+  actualizado: '20 de diciembre de 2026',
 }
