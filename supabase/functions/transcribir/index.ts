@@ -33,7 +33,7 @@ const PISTA =
 
 function origenes() {
   const app = env('APP_URL').replace(/\/+$/, '')
-  return [app, 'http://localhost:3000', 'http://127.0.0.1:3000'].filter(Boolean)
+  return [app, 'https://consultorio.argil.org', 'https://argil-consultorio.netlify.app', 'http://localhost:3000', 'http://127.0.0.1:3000'].filter(Boolean)
 }
 function cabecerasCors(req: Request): Record<string, string> {
   const origen = req.headers.get('Origin') ?? ''

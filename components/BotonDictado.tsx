@@ -91,7 +91,9 @@ export function BotonDictado({ alTexto }: { alTexto: (texto: string) => void }) 
       if (cuerpo.texto) alTexto(cuerpo.texto)
       else setError('No se reconoció texto en la grabación.')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo transcribir el audio.')
+      // "Failed to fetch" / "Load failed": el navegador no llegó a la función (no publicada, CORS o sin internet)
+      const msg = e instanceof Error ? e.message : ''
+      setError(/fetch|load failed|network/i.test(msg) || !msg ? 'No se pudo conectar con el servicio de dictado.' : msg)
     } finally {
       setEstado('listo')
     }
