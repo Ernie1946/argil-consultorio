@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { RecordatorioInstalar } from '@/components/RecordatorioInstalar'
 import type { Contexto } from '@/lib/contexto'
 import { salir, elegirMedico } from '@/app/acciones-generales'
 import { ahora } from '@/lib/formato'
@@ -82,6 +83,7 @@ export function Encabezado({ ctx, activo }: { ctx: Contexto; activo?: 'agenda' |
           para no perder la captura.
         </p>
       )}
+      {m && <RecordatorioInstalar />}
     </header>
   )
 }
